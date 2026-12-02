@@ -8,8 +8,12 @@ permissions:
 jobs:
   tck:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        php: [8.5, 8.6]
 
-    name: A2A TCK JSON-RPC and HTTP+JSON
+    name: A2A TCK JSON-RPC and HTTP+JSON P${{ matrix.php }}
 
     steps:
 
@@ -19,15 +23,15 @@ jobs:
     - name: Setup PHP
       uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
       with:
-        php-version: 8.5
+        php-version: ${{ matrix.php }}
         extensions: dom, mbstring, zip
         coverage: none
 
     - name: Setup uv
-      uses: astral-sh/setup-uv@v6
+      uses: astral-sh/setup-uv@v7
 
     - name: Setup Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: '3.12'
 
@@ -66,8 +70,8 @@ jobs:
 
     - name: Upload TCK reports
       if: always()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
-        name: tck-reports
+        name: tck-reports-php-${{ matrix.php }}
         path: /tmp/a2a-tck/reports
         if-no-files-found: ignore

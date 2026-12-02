@@ -6,7 +6,7 @@ The package follows [nunomaduro/skeleton-php](https://github.com/nunomaduro/skel
 
 ## Requirements
 
-- PHP 8.5+
+- PHP 8.5 or 8.6
 - A PSR-18 HTTP client and PSR-17 factories (discovered automatically, or inject your own)
 
 ## Installation
@@ -114,8 +114,12 @@ Not supported: gRPC transport (would require the `grpc` extension and a generate
 ```bash
 composer install
 composer test
+composer test:type-coverage
+composer test:mutate
 composer test:tck
 ```
+
+CI runs Formats, Tests, and the official TCK on PHP 8.5 and 8.6. Mutation testing runs on PHP 8.5 in Formats.
 
 ## License
 

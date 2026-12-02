@@ -21,11 +21,12 @@
         "psr/log": "^3.0"
     },
     "require-dev": {
-        "guzzlehttp/guzzle": "^7.9",
+        "guzzlehttp/guzzle": "^8.6",
         "laravel/pint": "^1.29.3",
         "nyholm/psr7": "^1.8",
         "nyholm/psr7-server": "^1.1",
         "pestphp/pest": "^5.0.0",
+        "pestphp/pest-plugin-mutate": "^5.0.0",
         "pestphp/pest-plugin-phpstan": "^5.0.0",
         "pestphp/pest-plugin-rector": "^5.0.0",
         "pestphp/pest-plugin-type-coverage": "^5.0.0",
@@ -71,6 +72,7 @@
         "test:refactor": "rector --dry-run",
         "test:unit": "pest --parallel --coverage --exactly=100",
         "test:types": "phpstan",
+        "test:mutate": "pest --mutate --everything --covered-only --parallel --min=50",
         "test:tck": "php scripts/tck.php",
         "test": [
             "@test:lint",
