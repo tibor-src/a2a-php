@@ -665,3 +665,50 @@ it('covers remaining client, card, and error mapping paths', function (): void {
     $sender = new HttpPushNotificationSender(new FakeHttp([new Response(200, [], '{}')]), Psr17FactoryDiscovery::findRequestFactory(), Psr17FactoryDiscovery::findStreamFactory());
     $sender->send(new TaskPushNotificationConfig('https://example.com'), StreamResponse::fromEvent(new Task('t1', TaskStatus::now(TaskState::Completed), 'c1')));
 });
+
+it('releases subscribe loops as soon as the client is inactive', function (): void {
+    $handler = new RequestHandler(agentCard(), new WorkingExecutor, new InMemoryTaskStore, subscribeTimeoutSeconds: 30);
+    $created = $handler->sendMessage(new SendMessageRequest(new Message('m-subscribe-inactive', Role::User, [Part::text('hi')])));
+    $task = $created->task;
+    expect($task)->toBeInstanceOf(Task::class);
+
+    if (! $task instanceof Task) {
+        throw new RuntimeException('Expected a task.');
+    }
+
+    $started = hrtime(true);
+    $polls = 0;
+    $events = $handler->subscribeToTask(new SubscribeToTaskRequest($task->id), isActive: function () use (&$polls): bool {
+        $polls++;
+
+        return false;
+    });
+    $elapsedMs = (hrtime(true) - $started) / 1_000_000;
+
+    expect($events)->toHaveCount(1)
+        ->and($events[0]->task?->id)->toBe($task->id)
+        ->and($polls)->toBe(1)
+        ->and($elapsedMs)->toBeLessThan(1_000);
+});
+
+it('keeps polling subscribe until isActive flips false', function (): void {
+    $handler = new RequestHandler(agentCard(), new WorkingExecutor, new InMemoryTaskStore, subscribeTimeoutSeconds: 30);
+    $created = $handler->sendMessage(new SendMessageRequest(new Message('m-subscribe-poll', Role::User, [Part::text('hi')])));
+    $task = $created->task;
+    expect($task)->toBeInstanceOf(Task::class);
+
+    if (! $task instanceof Task) {
+        throw new RuntimeException('Expected a task.');
+    }
+
+    $polls = 0;
+    $events = $handler->subscribeToTask(new SubscribeToTaskRequest($task->id), isActive: function () use (&$polls): bool {
+        $polls++;
+
+        return $polls < 3;
+    });
+
+    expect($polls)->toBe(3)
+        ->and($events)->not->toBeEmpty()
+        ->and($events[0]->task?->id)->toBe($task->id);
+});

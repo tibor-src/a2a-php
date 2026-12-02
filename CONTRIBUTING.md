@@ -52,3 +52,15 @@ Unit tests:
 ```bash
 composer test:unit
 ```
+
+Type coverage:
+
+```bash
+composer test:type-coverage
+```
+
+Mutation tests (covered source only):
+
+```bash
+composer test:mutate
+```
